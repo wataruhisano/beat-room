@@ -32,4 +32,5 @@ ADR 0004でFirebase Authenticationの採用は決めたが、有効にするlogi
 - **弱点**: Google accountを使いたくないBeatmakerは登録できない。保護された画面は、login状態の確認が終わるまで描画が一瞬遅れる
 - 業務tableは`users.id`を参照するので、email系のloginを後から足しても既存dataへの影響はほとんどない。要望が出たら見直す
 - Firebase Authの無料枠はSparkでもBlazeでも50K MAU（2026-11時点の公式pricing）。ADR 0004で求めた再確認はこれで済んだ
-- Admin SDKとEmulatorの接続は公式docsにNode.jsの例しかないため、Go（firebase-admin-go）での動作は実装時に確認する
+- Admin SDKとEmulatorの接続は公式docsにNode.jsの例しかなかったが、Go（firebase-admin-go v4.22.0）でも動作することを確認した（2026-11-22）。Emulatorのtokenは署名がないため改ざんを検出できない。`FIREBASE_AUTH_EMULATOR_HOST`を本番で設定してはいけない理由はこれで、APIは設定時に起動logで警告する
+- browserからAPIを呼ぶ方式は[ADR 0015](0015-browser-calls-api-with-cors.md)

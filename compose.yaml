@@ -15,5 +15,26 @@ services:
       timeout: 3s
       retries: 10
 
+  # Firebase Auth Emulator（ADR 0011）。demo-で始まるproject IDは本物のprojectなしで動く
+  auth:
+    image: node:26-slim
+    working_dir: /app
+    command: npx --yes firebase-tools@15.35.0 emulators:start --only auth,ui --project demo-beatroom
+    volumes:
+      - ./firebase.json:/app/firebase.json:ro
+      - firebase-tools-cache:/root/.npm
+      - firebase-emulators-cache:/root/.cache/firebase
+    ports:
+      - "127.0.0.1:9099:9099"
+      - "127.0.0.1:4000:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:9099/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 60s
+
 volumes:
   postgres-data:
+  firebase-tools-cache:
+  firebase-emulators-cache:

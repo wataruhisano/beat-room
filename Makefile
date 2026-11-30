@@ -2,8 +2,9 @@
 export
 
 MIGRATE := go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
+SQLC := go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
-.PHONY: help setup db-up db-down migrate api web check check-api check-web
+.PHONY: help setup db-up db-down migrate sqlc api web check check-api check-web
 
 help: ## Show available commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -13,14 +14,17 @@ setup: ## Create env files and install web dependencies
 	test -f apps/web/.env.local || cp apps/web/.env.example apps/web/.env.local
 	cd apps/web && pnpm install
 
-db-up: ## Start PostgreSQL
+db-up: ## Start PostgreSQL and the Firebase Auth Emulator
 	docker compose up -d --wait
 
-db-down: ## Stop PostgreSQL (data is kept)
+db-down: ## Stop local services (data is kept)
 	docker compose down
 
 migrate: ## Apply database migrations
 	$(MIGRATE) -path apps/api/migrations -database "$(DATABASE_URL)" up
+
+sqlc: ## Generate Go code from SQL queries
+	cd apps/api && $(SQLC) generate
 
 api: ## Run the API on :8080
 	cd apps/api && go run .
@@ -32,6 +36,7 @@ check: check-api check-web  ## Run all checks
 
 check-api: ## Format, vet, lint, and test the API
 	cd apps/api && test -z "$$(gofmt -l .)"
+	cd apps/api && $(SQLC) diff
 	cd apps/api && go vet ./...
 	cd apps/api && golangci-lint run ./...
 	cd apps/api && go test ./...
