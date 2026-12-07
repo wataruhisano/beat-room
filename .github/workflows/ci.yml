@@ -22,6 +22,8 @@ jobs:
           cache: false
       - name: Check format
         run: test -z "$(gofmt -l .)"
+      - name: Check sqlc generated code
+        run: go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 diff
       - name: Vet
         run: go vet ./...
       - name: Lint

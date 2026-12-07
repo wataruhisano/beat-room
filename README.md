@@ -9,8 +9,9 @@ Artistは登録不要でRoomを開いて試聴と反応ができ、Beatmakerは�
 | 領域 | 技術 |
 |---|---|
 | Web | Next.js（App Router）、TypeScript、Tailwind CSS |
-| API | Go（`net/http`）、`log/slog` |
+| API | Go（`net/http`）、`log/slog`、sqlc + pgx |
 | DB | PostgreSQL、golang-migrate |
+| 認証 | Firebase Authentication（Google sign-in）。localはAuth Emulator |
 | 本番（予定） | Vercel、Cloud Run、Neon、Cloudflare R2 |
 | CI | GitHub Actions、Dependabot |
 
@@ -44,6 +45,8 @@ make setup
 
 `.env`と`apps/web/.env.local`をexampleからcopyし、Webの依存をinstallします。既存の`.env`は上書きしません。
 
+以前にsetupした環境では、`.env.example`と`apps/web/.env.example`に追加された変数（Firebase、`ALLOWED_ORIGINS`、`NEXT_PUBLIC_*`）を、手元の`.env`と`apps/web/.env.local`へ追記してください。
+
 ### 起動
 
 ```bash
@@ -58,11 +61,16 @@ make api
 make web
 ```
 
-http://localhost:3000 を開き、`API: ok`と表示されれば起動できています。
+http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示されれば起動できています。
+
+- 必ず`localhost`で開きます。`127.0.0.1`で開くと、APIの`ALLOWED_ORIGINS`と一致せずCORSで拒否されます
+- 「Googleでlogin」を押すと、本物のGoogleではなくAuth Emulatorのlogin画面が開きます。「Add new account」→「Auto-generate user information」でtest userを作れます
+- login後、homeに自分の`users.id`が表示されれば、Web → API → DBがつながっています
 
 | URL | 内容 |
 |---|---|
 | http://localhost:3000 | Web |
+| http://localhost:4000/auth | Auth Emulatorの管理画面（作ったtest userの一覧） |
 | http://localhost:8080/healthz | APIのprocess確認 |
 | http://localhost:8080/readyz | APIからDBへの接続確認 |
 
@@ -71,8 +79,11 @@ http://localhost:3000 を開き、`API: ok`と表示されれば起動できて�
 | Command | 内容 |
 |---|---|
 | `make help` | command一覧 |
-| `make check` | API、Webのformat、lint、型チェック、test |
-| `make db-down` | PostgreSQLを停止する。dataは残る |
+| `make check` | API、Webのformat、lint、型チェック、sqlcの生成codeの確認、test |
+| `make sqlc` | `apps/api/queries`のSQLからGoのcodeを生成する |
+| `make db-down` | PostgreSQLとAuth Emulatorを停止する。DBのdataは残る |
+
+Auth Emulatorのtest userは、Emulatorを止めると消えます。DBの`users`には行が残るので、同じ人として再loginはできません（新しいtest userとして登録されます）。
 
 PostgreSQLのdataを消して作り直す場合は、`docker compose down -v`の後に`make db-up`と`make migrate`を実行します。
 

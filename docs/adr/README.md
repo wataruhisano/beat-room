@@ -21,3 +21,4 @@ Status: **Accepted** = 確定 / **Provisional** = 可逆な仮決定で、後の
 | [0012](0012-local-object-storage-seaweedfs.md) | localとCIのobject storageはSeaweedFS | Accepted |
 | [0013](0013-mp3-upload-via-api.md) | MP3はAPI経由でuploadし、server側で検証する | Accepted |
 | [0014](0014-beat-metadata-candidates.md) | BPM / key / tagsの範囲と固定候補 | Accepted |
+| [0015](0015-browser-calls-api-with-cors.md) | browserからAPIを直接呼び、CORSで許可したoriginだけ受け付ける | Accepted |
