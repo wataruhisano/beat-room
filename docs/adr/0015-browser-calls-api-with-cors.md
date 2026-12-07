@@ -24,4 +24,4 @@ Web（local `http://localhost:3000`、本番Vercel）とAPI（local `:8080`、�
 - upload経路が「browser → Go API」の1段で済む
 - tokenはcookieではなくAuthorization headerで送るため、cookieを悪用するCSRFは成立しない。CSRF tokenは不要
 - **弱点**: 本番のWeb domainを`ALLOWED_ORIGINS`に設定し忘れると、browserからAPIを呼べない。VercelのPreview deploymentはURLが毎回変わるため、previewから本番APIは呼べない。必要になったらpreview用APIか許可方式を見直す
-- このsliceで追加したdependency（ADR 0005の運用に従い記録）: `firebase.google.com/go/v4`（ID token検証。認証は自前実装しない、ADR 0004）、`github.com/google/uuid`（sqlcが生成するUUID型。広く使われている）
+- このsliceで追加したdependency（ADR 0005の運用に従い記録）: `firebase.google.com/go/v4`（ID token検証。認証は自前実装しない、ADR 0004）、`github.com/google/uuid`（sqlcが生成するUUID型。広く使われている）、`firebase`（Web側のGoogle loginとID tokenの取得。Firebase公式のJS SDK）
