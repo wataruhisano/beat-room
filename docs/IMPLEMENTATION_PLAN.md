@@ -77,6 +77,12 @@ Status: 完了（2026-11-20）
 - archive: Beat / Artistともarchived filterから復元できる
 - 送付済み/未送付filterはPhase 2に回す
 - 検索条件: 種類の違う条件はAND、keyの複数選択はOR、tagsの複数選択はAND
+- Artist: contactはまとめて置き換え、主要連絡先はちょうど1件、表示名1〜100文字・notes 2,000文字、検索は表示名とcontact、作成順と名前順、paginationなし（上限500件）（[ADR 0016](adr/0016-artist-contacts-and-list.md)）
+
+### 進捗
+
+- slice 1 Login: 完了（Google sign-in、ID token検証、`GET /me`、ADR 0011〜0015）
+- slice 2 Artist: 実装中
 
 ### Tasks
 

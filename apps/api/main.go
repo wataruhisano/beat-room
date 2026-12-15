@@ -8,8 +8,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/wataruhisano/beat-room/apps/api/internal/db"
 )
 
 func healthz(w http.ResponseWriter, r *http.Request) {
@@ -78,16 +76,8 @@ func main() {
 		logger.Error("create token verifier", "error", err)
 		os.Exit(1)
 	}
-	queries := db.New(pool)
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", healthz)
-	mux.HandleFunc("GET /readyz", readyz(pool))
-
-	// 認証が必要なroute。withAuthで包んだhandlerだけがuserIDFromを使える
-	mux.Handle("GET /me", withAuth(verifier, queries, http.HandlerFunc(me)))
-
-	handler := withRequestLogging(logger, withRecovery(withCORS(allowedOrigins, mux)))
+	handler := withRequestLogging(logger, withRecovery(withCORS(allowedOrigins, newRouter(pool, verifier))))
 
 	logger.Info("listening", "port", port)
 	if err := http.ListenAndServe(":"+port, handler); err != nil {

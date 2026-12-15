@@ -94,6 +94,19 @@
   - Email: 基本的な形式
   - Other: 自由入力（上限200文字）
 - 同じArtistに同じtype・同じvalueのcontactは登録できない
+- 主要連絡先はちょうど1件。新規作成時は1件目が主要になり、変更できる
+- 表示名は前後の空白を除いて1〜100文字、notesは2,000文字まで。同名のArtistは登録できる
+
+### 編集
+
+- 表示名、notes、contactの一覧をまとめて編集し、1回で保存する（[ADR 0016](adr/0016-artist-contacts-and-list.md)）
+- 削除したcontactは残さない
+
+### 一覧
+
+- 表示名とcontactの値で検索できる（部分一致、大文字小文字を区別しない）
+- 最近作成した順と名前順を切り替えられる
+- archive済みはarchived filterで表示し、復元できる
 - 外部serviceでの存在確認は行わない
 
 ## 7. Flow E: Room作成と共有

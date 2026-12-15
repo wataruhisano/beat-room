@@ -86,8 +86,8 @@ MVPは全ユーザー共通の固定候補のみで、seed dataで投入する�
 |---|---|---|
 | id | uuid | PK |
 | owner_user_id | uuid | FK users、required |
-| display_name | text | required |
-| notes | text | reference artist、好み等 |
+| display_name | text | required、前後の空白を除いて1〜100文字。同名可 |
+| notes | text | NOT NULL、空文字可。reference artist、好み等。2,000文字まで |
 | archived_at | timestamptz | nullable |
 | created_at | timestamptz | required |
 | updated_at | timestamptz | required |
@@ -98,13 +98,14 @@ MVPは全ユーザー共通の固定候補のみで、seed dataで投入する�
 |---|---|---|
 | id | uuid | PK |
 | artist_id | uuid | FK artists、required |
-| type | enum | `instagram / discord / email / other` |
+| type | enum | `instagram / discord / email / other`。Otherの補足（例: `LINE: kenji`）はvalueに含める |
 | value | text | required |
-| label | text | Other等の補足、nullable |
-| is_primary | boolean | 主要連絡先 |
+| is_primary | boolean | 主要連絡先。Artistごとにちょうど1件 |
 | created_at | timestamptz | required |
 
 applicationまたはtransactionでactive Artistに最低1件のcontactを保証する。valueは正規化して保存し、UNIQUE `(artist_id, type, value)`で重複を防ぐ。
+
+編集時は1つのtransactionでcontactを全件削除して入れ直す。contactは現在の属性で履歴から参照されないため、物理削除してよい。主要連絡先は部分UNIQUE index `(artist_id) WHERE is_primary`で2件以上にならないようにし、「ちょうど1件」はAPIで検証する（[ADR 0016](adr/0016-artist-contacts-and-list.md)）。
 
 ### rooms
 
