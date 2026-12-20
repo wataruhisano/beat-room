@@ -66,6 +66,7 @@ http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示�
 - 必ず`localhost`で開きます。`127.0.0.1`で開くと、APIの`ALLOWED_ORIGINS`と一致せずCORSで拒否されます
 - 「Googleでlogin」を押すと、本物のGoogleではなくAuth Emulatorのlogin画面が開きます。「Add new account」→「Auto-generate user information」でtest userを作れます
 - login後、homeに自分の`users.id`が表示されれば、Web → API → DBがつながっています
+- 上部の「Artists」から、Artistの追加・編集・検索・archiveができます
 
 | URL | 内容 |
 |---|---|
@@ -79,11 +80,14 @@ http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示�
 | Command | 内容 |
 |---|---|
 | `make help` | command一覧 |
-| `make check` | API、Webのformat、lint、型チェック、sqlcの生成codeの確認、test |
+| `make check` | API、Webのformat、lint、型チェック、sqlcの生成codeの確認、test。先に`make db-up`が必要 |
+| `make test-db` | test用DB（`beatroom_test`）を作り、migrationを適用する。`make check`が自動で実行する |
 | `make sqlc` | `apps/api/queries`のSQLからGoのcodeを生成する |
 | `make db-down` | PostgreSQLとAuth Emulatorを停止する。DBのdataは残る |
 
 Auth Emulatorのtest userは、Emulatorを止めると消えます。DBの`users`には行が残るので、同じ人として再loginはできません（新しいtest userとして登録されます）。
+
+APIのtestの一部は、本物のPostgreSQLを使います。接続先は`.env`の`TEST_DATABASE_URL`で、開発用DBとは別の`beatroom_test`です。testが開発用のdataを消すことはありません。`TEST_DATABASE_URL`がないとDBを使うtestはskipされるので、以前にsetupした環境では`.env.example`から追記してください。
 
 PostgreSQLのdataを消して作り直す場合は、`docker compose down -v`の後に`make db-up`と`make migrate`を実行します。
 

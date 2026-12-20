@@ -82,7 +82,7 @@ Status: 完了（2026-11-20）
 ### 進捗
 
 - slice 1 Login: 完了（Google sign-in、ID token検証、`GET /me`、ADR 0011〜0015）
-- slice 2 Artist: 実装中
+- slice 2 Artist: 完了（Artist CRUD、複数contact、notes、検索・並び替え、archive / restore、共通header、ADR 0016）
 
 ### Tasks
 
