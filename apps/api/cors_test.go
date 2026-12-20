@@ -3,6 +3,8 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -52,5 +54,25 @@ func TestWithCORS(t *testing.T) {
 				t.Errorf("Vary = %q, want Origin", got)
 			}
 		})
+	}
+}
+
+// APIが使うmethodはすべてpreflightで許可されていること。
+// 抜けるとbrowserだけが「Failed to fetch」になり、curlやGoのtestでは気づけない
+func TestWithCORSAllowsAPIMethods(t *testing.T) {
+	h := withCORS(parseAllowedOrigins("http://localhost:3000"), http.NotFoundHandler())
+
+	req := httptest.NewRequest(http.MethodOptions, "/artists/x", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	req.Header.Set("Access-Control-Request-Method", http.MethodPut)
+	rec := httptest.NewRecorder()
+
+	h.ServeHTTP(rec, req)
+
+	allowed := strings.Split(rec.Header().Get("Access-Control-Allow-Methods"), ", ")
+	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut} {
+		if !slices.Contains(allowed, m) {
+			t.Errorf("Access-Control-Allow-Methods = %v, missing %s", allowed, m)
+		}
 	}
 }

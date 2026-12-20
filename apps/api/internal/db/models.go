@@ -5,14 +5,80 @@
 package db
 
 import (
+	"database/sql/driver"
+	"fmt"
+	"time"
+
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type ContactType string
+
+const (
+	ContactTypeInstagram ContactType = "instagram"
+	ContactTypeDiscord   ContactType = "discord"
+	ContactTypeEmail     ContactType = "email"
+	ContactTypeOther     ContactType = "other"
+)
+
+func (e *ContactType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = ContactType(s)
+	case string:
+		*e = ContactType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for ContactType: %T", src)
+	}
+	return nil
+}
+
+type NullContactType struct {
+	ContactType ContactType
+	Valid       bool // Valid is true if ContactType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullContactType) Scan(value interface{}) error {
+	if value == nil {
+		ns.ContactType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.ContactType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullContactType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.ContactType), nil
+}
+
+type Artist struct {
+	ID          uuid.UUID
+	OwnerUserID uuid.UUID
+	DisplayName string
+	Notes       string
+	ArchivedAt  *time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+type ArtistContact struct {
+	ID        uuid.UUID
+	ArtistID  uuid.UUID
+	Type      ContactType
+	Value     string
+	IsPrimary bool
+	CreatedAt time.Time
+}
 
 type User struct {
 	ID          uuid.UUID
 	AuthSubject string
 	DisplayName *string
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }

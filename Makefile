@@ -4,7 +4,7 @@ export
 MIGRATE := go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
 SQLC := go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
 
-.PHONY: help setup db-up db-down migrate sqlc api web check check-api check-web
+.PHONY: help setup db-up db-down migrate test-db sqlc api web check check-api check-web
 
 help: ## Show available commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -23,6 +23,10 @@ db-down: ## Stop local services (data is kept)
 migrate: ## Apply database migrations
 	$(MIGRATE) -path apps/api/migrations -database "$(DATABASE_URL)" up
 
+test-db: ## Create the test database and apply migrations
+	docker compose exec -T postgres sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '"'"'beatroom_test'"'"'" | grep -q 1 || createdb -U "$$POSTGRES_USER" beatroom_test'
+	$(MIGRATE) -path apps/api/migrations -database "$(TEST_DATABASE_URL)" up
+
 sqlc: ## Generate Go code from SQL queries
 	cd apps/api && $(SQLC) generate
 
@@ -34,7 +38,7 @@ web: ## Run the web app on :3000
 
 check: check-api check-web  ## Run all checks
 
-check-api: ## Format, vet, lint, and test the API
+check-api: test-db ## Format, vet, lint, and test the API (needs make db-up)
 	cd apps/api && test -z "$$(gofmt -l .)"
 	cd apps/api && $(SQLC) diff
 	cd apps/api && go vet ./...
