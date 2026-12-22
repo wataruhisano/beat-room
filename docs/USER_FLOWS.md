@@ -53,7 +53,7 @@
 ### スキップと離脱
 
 - スキップした場合や途中で離脱した場合は、Beatが0件のLibrary / Dashboardに大きなupload導線を出す
-- onboarding完了のflagはDBに持たない。自動遷移は初回sign up直後の1回だけ
+- onboarding完了のflagはDBに持たない。自動遷移は初回sign up直後の1回だけで、Firebase Authが返す`isNewUser`で判定する（[ADR 0017](adr/0017-beat-upload-storage-and-mp3-parsing.md)）
 
 ## 4. Flow B: 2曲目以降のBeat登録
 

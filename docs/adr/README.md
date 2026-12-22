@@ -23,3 +23,4 @@ Status: **Accepted** = 確定 / **Provisional** = 可逆な仮決定で、後の
 | [0014](0014-beat-metadata-candidates.md) | BPM / key / tagsの範囲と固定候補 | Accepted |
 | [0015](0015-browser-calls-api-with-cors.md) | browserからAPIを直接呼び、CORSで許可したoriginだけ受け付ける | Accepted |
 | [0016](0016-artist-contacts-and-list.md) | Artistのcontactはまとめて置き換え、一覧は全件を返す | Accepted |
+| [0017](0017-beat-upload-storage-and-mp3-parsing.md) | Beatは保存成功後にDBへ登録し、MP3は自前のframe解析で検証する | Accepted（一部Provisional） |

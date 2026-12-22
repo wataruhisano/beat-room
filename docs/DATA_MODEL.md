@@ -45,18 +45,18 @@ RoomBeat ─< Comment
 |---|---|---|
 | id | uuid | PK |
 | owner_user_id | uuid | FK users、required |
-| title | text | required |
+| title | text | required、前後の空白を除いて1〜200文字（[ADR 0017](adr/0017-beat-upload-storage-and-mp3-parsing.md)） |
 | bpm | smallint | nullable、40〜250（[ADR 0014](adr/0014-beat-metadata-candidates.md)） |
 | musical_key | text | nullable、24 keyのcanonical表記に制約 |
 | duration_ms | integer | required、serverで取得 |
-| storage_key | text | required、object storageの内部key |
-| original_filename | text | required |
-| mime_type | text | `audio/mpeg` を基本 |
+| storage_key | text | required、UNIQUE。`users/{owner_user_id}/beats/{beat_id}.mp3`（[ADR 0017](adr/0017-beat-upload-storage-and-mp3-parsing.md)） |
+| original_filename | text | required、255文字まで |
 | byte_size | bigint | required |
-| upload_status | enum | `pending / ready / failed`。API経由upload（[ADR 0013](adr/0013-mp3-upload-via-api.md)）での要否はschema実装時に確定 |
 | archived_at | timestamptz | nullable |
 | created_at | timestamptz | required |
 | updated_at | timestamptz | required |
+
+`upload_status`と`mime_type`は持たない。storageへの保存に成功してから行を作るので、行があれば必ずMP3がある（[ADR 0017](adr/0017-beat-upload-storage-and-mp3-parsing.md)）。
 
 `owner_user_id, created_at`、`owner_user_id, bpm`、title検索用indexを検討する。
 
