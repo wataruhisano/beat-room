@@ -45,7 +45,7 @@ make setup
 
 `.env`と`apps/web/.env.local`をexampleからcopyし、Webの依存をinstallします。既存の`.env`は上書きしません。
 
-以前にsetupした環境では、`.env.example`と`apps/web/.env.example`に追加された変数（Firebase、`ALLOWED_ORIGINS`、`NEXT_PUBLIC_*`）を、手元の`.env`と`apps/web/.env.local`へ追記してください。
+以前にsetupした環境では、`.env.example`と`apps/web/.env.example`に追加された変数（Firebase、`ALLOWED_ORIGINS`、`NEXT_PUBLIC_*`、`S3_*`、`TEST_S3_*`）を、手元の`.env`と`apps/web/.env.local`へ追記してください。
 
 ### 起動
 
@@ -74,6 +74,7 @@ http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示�
 | http://localhost:4000/auth | Auth Emulatorの管理画面（作ったtest userの一覧） |
 | http://localhost:8080/healthz | APIのprocess確認 |
 | http://localhost:8080/readyz | APIからDBへの接続確認 |
+| http://localhost:8333 | SeaweedFS（MP3を入れるobject storage、S3 API）。browserで開く場所ではない |
 
 ### Command
 
@@ -83,11 +84,11 @@ http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示�
 | `make check` | API、Webのformat、lint、型チェック、sqlcの生成codeの確認、test。先に`make db-up`が必要 |
 | `make test-db` | test用DB（`beatroom_test`）を作り、migrationを適用する。`make check`が自動で実行する |
 | `make sqlc` | `apps/api/queries`のSQLからGoのcodeを生成する |
-| `make db-down` | PostgreSQLとAuth Emulatorを停止する。DBのdataは残る |
+| `make db-down` | PostgreSQL、Auth Emulator、SeaweedFSを停止する。DBとstorageのdataは残る |
 
 Auth Emulatorのtest userは、Emulatorを止めると消えます。DBの`users`には行が残るので、同じ人として再loginはできません（新しいtest userとして登録されます）。
 
-APIのtestの一部は、本物のPostgreSQLを使います。接続先は`.env`の`TEST_DATABASE_URL`で、開発用DBとは別の`beatroom_test`です。testが開発用のdataを消すことはありません。`TEST_DATABASE_URL`がないとDBを使うtestはskipされるので、以前にsetupした環境では`.env.example`から追記してください。
+APIのtestの一部は、本物のPostgreSQLとSeaweedFSを使います。接続先は`.env`の`TEST_DATABASE_URL`と`TEST_S3_*`で、開発用とは別のDB（`beatroom_test`）とbucket（`beatroom-test`）です。testが開発用のdataを消すことはありません。これらの変数がないと該当するtestはskipされるので、以前にsetupした環境では`.env.example`から追記してください。
 
 PostgreSQLのdataを消して作り直す場合は、`docker compose down -v`の後に`make db-up`と`make migrate`を実行します。
 

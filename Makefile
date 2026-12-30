@@ -14,7 +14,7 @@ setup: ## Create env files and install web dependencies
 	test -f apps/web/.env.local || cp apps/web/.env.example apps/web/.env.local
 	cd apps/web && pnpm install
 
-db-up: ## Start PostgreSQL and the Firebase Auth Emulator
+db-up: ## Start PostgreSQL, the Firebase Auth Emulator, and SeaweedFS
 	docker compose up -d --wait
 
 db-down: ## Stop local services (data is kept)
