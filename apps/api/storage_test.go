@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
+	"sync"
 	"testing"
 
 	"github.com/google/uuid"
@@ -72,4 +74,53 @@ func TestS3ConfigFromEnv(t *testing.T) {
 	if _, err := s3ConfigFromEnv("X_"); err == nil {
 		t.Error("missing bucket: want error")
 	}
+}
+
+// memoryStore はmemoryの中だけで動く偽の倉庫。handlerのtestで使う。
+// failPut を true にすると、保存が必ず失敗する（倉庫の障害の再現）
+type memoryStore struct {
+	mu      sync.Mutex
+	objects map[string][]byte
+	failPut bool
+}
+
+func newMemoryStore() *memoryStore {
+	return &memoryStore{objects: map[string][]byte{}}
+}
+
+func (m *memoryStore) put(_ context.Context, key string, data []byte, _ string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.failPut {
+		return errors.New("storage is down")
+	}
+	m.objects[key] = bytes.Clone(data)
+	return nil
+}
+
+func (m *memoryStore) get(_ context.Context, key string) ([]byte, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	data, ok := m.objects[key]
+	if !ok {
+		return nil, errNotFound
+	}
+	return data, nil
+}
+
+func (m *memoryStore) delete(_ context.Context, key string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.objects, key)
+	return nil
+}
+
+func (m *memoryStore) keys() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	keys := make([]string, 0, len(m.objects))
+	for k := range m.objects {
+		keys = append(keys, k)
+	}
+	return keys
 }

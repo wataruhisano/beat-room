@@ -60,6 +60,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	storageConfig, err := s3ConfigFromEnv("S3_")
+	if err != nil {
+		logger.Error("object storage config", "error", err)
+		os.Exit(1)
+	}
+
 	if host := os.Getenv("FIREBASE_AUTH_EMULATOR_HOST"); host != "" {
 		// 本番で設定されていたら気づけるように、起動時に必ず警告する（ADR 0011）
 		logger.Warn("using Firebase Auth Emulator; unsigned tokens are accepted", "host", host)
@@ -77,7 +83,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	handler := withRequestLogging(logger, withRecovery(withCORS(allowedOrigins, newRouter(pool, verifier))))
+	handler := withRequestLogging(logger, withRecovery(withCORS(allowedOrigins, newRouter(pool, verifier, newS3Store(storageConfig)))))
 
 	logger.Info("listening", "port", port)
 	if err := http.ListenAndServe(":"+port, handler); err != nil {

@@ -75,6 +75,21 @@ type ArtistContact struct {
 	CreatedAt time.Time
 }
 
+type Beat struct {
+	ID               uuid.UUID
+	OwnerUserID      uuid.UUID
+	Title            string
+	Bpm              *int16
+	MusicalKey       *string
+	DurationMs       int32
+	StorageKey       string
+	OriginalFilename string
+	ByteSize         int64
+	ArchivedAt       *time.Time
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+}
+
 type User struct {
 	ID          uuid.UUID
 	AuthSubject string

@@ -58,6 +58,14 @@ func s3ConfigFromEnv(prefix string) (s3Config, error) {
 	return cfg, nil
 }
 
+// objectStore は倉庫の操作。handlerは s3Store を直接ではなく、これを通して使う。
+// testでは、保存に失敗する偽物などに差し替えられる
+type objectStore interface {
+	put(ctx context.Context, key string, data []byte, contentType string) error
+	get(ctx context.Context, key string) ([]byte, error)
+	delete(ctx context.Context, key string) error
+}
+
 // s3Store はMP3の中身をしまう倉庫（object storage）を操作する。
 // 本番はCloudflare R2、localとCIはSeaweedFS。どちらもS3 APIで話す（ADR 0003、0012、0017）
 type s3Store struct {

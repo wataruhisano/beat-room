@@ -9,9 +9,11 @@ import (
 )
 
 // newRouter はURLと処理の対応表を作る。main.goと、本物のDBを使うtestの両方から使う
-func newRouter(pool *pgxpool.Pool, verifier tokenVerifier) http.Handler {
+// filesはMP3を入れる倉庫（本番はR2、localはSeaweedFS、testでは偽物にもできる）
+func newRouter(pool *pgxpool.Pool, verifier tokenVerifier, files objectStore) http.Handler {
 	queries := db.New(pool)
 	artists := artistHandlers{store: newArtistStore(pool)}
+	beats := beatHandlers{store: newBeatStore(pool), files: files, limits: defaultUploadLimits}
 
 	// auth は、loginが必要なrouteを withAuth で包む
 	auth := func(h http.HandlerFunc) http.Handler {
@@ -31,6 +33,13 @@ func newRouter(pool *pgxpool.Pool, verifier tokenVerifier) http.Handler {
 	mux.Handle("PUT /artists/{id}", auth(artists.update))
 	mux.Handle("POST /artists/{id}/archive", auth(artists.archive))
 	mux.Handle("POST /artists/{id}/restore", auth(artists.restore))
+
+	mux.Handle("GET /beats", auth(beats.list))
+	mux.Handle("POST /beats", auth(beats.upload))
+	mux.Handle("GET /beats/{id}", auth(beats.get))
+	mux.Handle("PUT /beats/{id}", auth(beats.update))
+	mux.Handle("POST /beats/{id}/archive", auth(beats.archive))
+	mux.Handle("POST /beats/{id}/restore", auth(beats.restore))
 
 	return mux
 }

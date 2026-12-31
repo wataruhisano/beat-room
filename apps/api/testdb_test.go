@@ -47,12 +47,14 @@ type testAPI struct {
 	t        *testing.T
 	handler  http.Handler
 	verifier tokenMapVerifier
+	files    *memoryStore // 偽の倉庫。uploadされたMP3がここに入る
 }
 
 func newTestAPI(t *testing.T) *testAPI {
 	t.Helper()
 	verifier := tokenMapVerifier{}
-	return &testAPI{t: t, handler: newRouter(testPool(t), verifier), verifier: verifier}
+	files := newMemoryStore()
+	return &testAPI{t: t, handler: newRouter(testPool(t), verifier, files), verifier: verifier, files: files}
 }
 
 // newUser はtest userを1人作り、そのtokenを返す。
