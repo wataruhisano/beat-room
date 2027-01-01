@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
@@ -18,7 +19,8 @@ export type AuthState =
 
 type AuthContextValue = {
   state: AuthState;
-  signInWithGoogle: () => Promise<void>;
+  // loginし、今回初めて作られたaccountなら true を返す（onboardingの判定、ADR 0017）
+  signInWithGoogle: () => Promise<boolean>;
   signOut: () => Promise<void>;
 };
 
@@ -41,7 +43,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: AuthContextValue = {
     state,
     signInWithGoogle: async () => {
-      await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+      const result = await signInWithPopup(
+        getFirebaseAuth(),
+        new GoogleAuthProvider(),
+      );
+      // loginの返事にFirebaseが入れてくれる情報。取れなければ「初めてではない」とする
+      return getAdditionalUserInfo(result)?.isNewUser ?? false;
     },
     signOut: async () => {
       await firebaseSignOut(getFirebaseAuth());

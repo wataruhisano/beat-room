@@ -104,11 +104,11 @@ public endpointはtokenからRoom scopeを決め、clientが送るowner IDや任
 1. WebがFirebaseのID tokenを付けて、MP3とmetadataをAPIへ送る
 2. APIがtokenを検証し、request bodyを20MBまでに制限して読む
 3. APIがfile内容からMP3であることを検証し、durationを取得する
-4. APIがowner-scopedなstorage keyでobject storageへ保存する
-5. APIがBeatを利用可能な状態で保存する
+4. APIがowner-scopedなstorage key（`users/{owner_user_id}/beats/{beat_id}.mp3`）でobject storageへ保存する
+5. 保存に成功してから、APIがBeatの行を作る
 6. failure時はclientが入力値を保持したまま再試行できる。参照されないobjectはPhase 5のcleanupで扱う
 
-方式の理由は[ADR 0013](adr/0013-mp3-upload-via-api.md)を参照。
+方式の理由は[ADR 0013](adr/0013-mp3-upload-via-api.md)と[ADR 0017](adr/0017-beat-upload-storage-and-mp3-parsing.md)を参照。
 
 ### Public Room load
 
@@ -160,7 +160,7 @@ public endpointはtokenからRoom scopeを決め、clientが送るowner IDや任
 
 - Commentをsanitize / escapeする
 - public event、Comment、Download URL発行へrate limitを設ける
-- uploadのMIME、magic bytes、sizeをserver側で検証する
+- uploadはsizeを読む段階で制限し、拡張子やMIMEではなくMP3のframe構造をserver側で検証する
 - CSRF / CORSは認証方式に合わせて設定する
 
 ## 7. Consistency and concurrency

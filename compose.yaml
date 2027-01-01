@@ -34,7 +34,27 @@ services:
       retries: 60
       start_period: 60s
 
+  # MP3を入れる倉庫（ADR 0012）。S3 APIを :8333 で受け付ける。
+  # 起動時にS3_BUCKETのbucketを作り、AWS_*の鍵を持つ人だけに操作を許す
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    command: mini -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${S3_BUCKET}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - seaweedfs-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   postgres-data:
+  seaweedfs-data:
   firebase-tools-cache:
   firebase-emulators-cache:

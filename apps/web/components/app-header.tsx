@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-context";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/beats", label: "Library" },
   { href: "/artists", label: "Artists" },
 ];
 
