@@ -84,7 +84,7 @@ Status: 完了（2026-11-20）
 
 - slice 1 Login: 完了（Google sign-in、ID token検証、`GET /me`、ADR 0011〜0015）
 - slice 2 Artist: 完了（Artist CRUD、複数contact、notes、検索・並び替え、archive / restore、共通header、ADR 0016）
-- slice 3 Beat upload: 実装中（SeaweedFS、MP3検証、upload、Beat詳細・編集・archive、簡易Library、onboarding）
+- slice 3 Beat upload: 完了（SeaweedFS、MP3のframe解析、API経由upload、Beat詳細・編集・archive / restore、簡易Library、onboarding、ADR 0017）
 - slice 4 Library: 未着手（tags、検索・絞り込み・並び替え）
 
 ### Tasks

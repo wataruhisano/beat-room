@@ -67,6 +67,7 @@ http://localhost:3000 を開くとlogin画面に移動し、`API: ok`と表示�
 - 「Googleでlogin」を押すと、本物のGoogleではなくAuth Emulatorのlogin画面が開きます。「Add new account」→「Auto-generate user information」でtest userを作れます
 - login後、homeに自分の`users.id`が表示されれば、Web → API → DBがつながっています
 - 上部の「Artists」から、Artistの追加・編集・検索・archiveができます
+- 上部の「Library」から、MP3（20MBまで、5秒〜10分）のupload、Beatの編集・archiveができます。初めてloginしたtest userは、最初のBeatの登録画面（onboarding）に移動します
 
 | URL | 内容 |
 |---|---|
